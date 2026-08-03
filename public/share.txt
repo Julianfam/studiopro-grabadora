@@ -1,0 +1,3 @@
+StudioPro — Grabadora para músicos
+Repo público: https://github.com/Julianfam/studiopro-grabadora
+Entra con X desde la app. Comparte el enlace de la app publicada en grok.me.

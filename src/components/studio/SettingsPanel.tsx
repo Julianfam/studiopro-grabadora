@@ -1,6 +1,20 @@
 import { Button } from "@/components/ui/button";
 import { useStudio } from "@/store/studio";
+import { authEnabled, signIn } from "@/lib/auth/client";
+import { SignedIn, SignedOut, UserButton } from "@/lib/auth/gates";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { Link2, Share2 } from "lucide-react";
+
+function publicShareUrl(): string {
+  const host = import.meta.env.VITE_PUBLIC_HOSTNAME as string | undefined;
+  if (host) {
+    const h = host.replace(/^https?:\/\//, "").replace(/\/$/, "");
+    return `https://${h}`;
+  }
+  if (typeof window !== "undefined") return window.location.href.split("?")[0] ?? window.location.origin;
+  return "";
+}
 
 export function SettingsPanel() {
   const sessionName = useStudio((s) => s.sessionName);
@@ -19,8 +33,91 @@ export function SettingsPanel() {
   const permissionError = useStudio((s) => s.permissionError);
   const init = useStudio((s) => s.init);
 
+  const shareUrl = publicShareUrl();
+  const isGrokHost =
+    typeof shareUrl === "string" &&
+    (/grok\.me/i.test(shareUrl) || /grok-sandbox/i.test(shareUrl));
+
+  async function shareApp() {
+    const url = publicShareUrl();
+    if (!url) {
+      toast.message("Aún no hay enlace público. Publica la app desde Grok.");
+      return;
+    }
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "StudioPro",
+          text: "Grabadora para músicos — entra con X",
+          url,
+        });
+        return;
+      }
+    } catch {
+      /* fallthrough */
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success("Enlace copiado", { description: url });
+    } catch {
+      toast.message(url);
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
+      <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
+        <h2 className="mb-3 text-sm font-medium text-fg">Cuenta y acceso</h2>
+        <SignedIn>
+          <div className="mb-3">
+            <UserButton />
+          </div>
+        </SignedIn>
+        <SignedOut>
+          {authEnabled ? (
+            <div className="mb-3 space-y-2">
+              <p className="text-xs text-muted">
+                Inicia con X para identificarte cuando compartas el estudio.
+              </p>
+              <Button
+                type="button"
+                className="w-full"
+                onClick={() => void signIn("grok-x", { callbackURL: "/" })}
+              >
+                Iniciar con X
+              </Button>
+            </div>
+          ) : null}
+        </SignedOut>
+
+        <div className="rounded-[var(--radius-md)] border border-border bg-surface-2 p-3">
+          <p className="mb-1 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-faint">
+            <Link2 className="size-3.5" />
+            Enlace público
+          </p>
+          <p className="break-all text-xs text-fg">
+            {shareUrl || "Se asigna al publicar en grok.me"}
+          </p>
+          {isGrokHost ? (
+            <p className="mt-1 text-[11px] text-meter">Listo para compartir</p>
+          ) : (
+            <p className="mt-1 text-[11px] text-muted">
+              Al publicar desde Grok, este enlace será tu URL en grok.me.
+            </p>
+          )}
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="mt-3 w-full"
+            onClick={() => void shareApp()}
+          >
+            <Share2 className="size-3.5" />
+            Compartir enlace
+          </Button>
+        </div>
+      </section>
+
       <section className="rounded-[var(--radius-lg)] border border-border bg-surface p-4">
         <h2 className="mb-3 text-sm font-medium text-fg">Sesión</h2>
         <label className="flex flex-col gap-1.5">
@@ -99,7 +196,7 @@ export function SettingsPanel() {
               step={0.01}
               value={inputGain}
               onChange={(e) => setInputGain(Number(e.target.value))}
-              className="w-full accent-[var(--color-accent)]"
+              className="w-full"
             />
           </label>
           <label className="flex flex-col gap-1.5">
@@ -116,7 +213,7 @@ export function SettingsPanel() {
               step={0.01}
               value={masterGain}
               onChange={(e) => setMasterGain(Number(e.target.value))}
-              className="w-full accent-[var(--color-accent)]"
+              className="w-full"
             />
           </label>
         </div>
@@ -155,7 +252,7 @@ export function SettingsPanel() {
         <ul className="list-inside list-disc space-y-1.5 text-xs leading-relaxed text-muted">
           <li>Usa auriculares para overdub sin acople.</li>
           <li>Acerca el móvil al instrumento o voz (15–30 cm).</li>
-          <li>Desactiva el silencio / no molestar al grabar.</li>
+          <li>Comparte el enlace para que otras personas entren con X.</li>
           <li>Exporta a WAV para llevar las tomas a tu DAW.</li>
         </ul>
       </section>
