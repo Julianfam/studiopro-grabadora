@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  /* Soft feminine studio — rose charcoal + blush accent */
+  --color-bg: #130f12;
+  --color-surface: #1c1519;
+  --color-surface-2: #261c22;
+  --color-surface-3: #32262d;
+  --color-fg: #fbf4f7;
+  --color-muted: #b8a4ae;
+  --color-faint: #85727c;
+  --color-border: #3a2c34;
+  --color-border-strong: #56424c;
+  --color-accent: #e8a4b8;
+  --color-accent-fg: #2a1218;
+  --color-rec: #e05a7a;
+  --color-rec-soft: #3d1824;
+  --color-meter: #8fd4b0;
+  --color-meter-warn: #e0b87a;
+  --color-meter-peak: #e87890;
+  --color-wave: #d4a0b4;
+  --color-wave-active: #f0c8d6;
+  --color-blush: #f2d4de;
+  --color-lilac: #c9b0d4;
+
+  --font-sans: "Segoe UI", "Avenir Next", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-panel: 0 1px 0 color-mix(in oklab, white 5%, transparent),
+    0 16px 48px color-mix(in oklab, #1a0a12 55%, transparent);
+  --shadow-glow: 0 0 40px color-mix(in oklab, var(--color-accent) 12%, transparent);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  html {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background:
+      radial-gradient(
+        120% 80% at 50% -10%,
+        color-mix(in oklab, var(--color-accent) 14%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        80% 50% at 100% 100%,
+        color-mix(in oklab, var(--color-lilac) 8%, transparent),
+        transparent 50%
+      ),
+      var(--color-bg);
+    color: var(--color-fg);
+    line-height: 1.5;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
+    background-attachment: fixed;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  /* Softer range thumbs */
+  input[type="range"] {
+    accent-color: var(--color-accent);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .safe-pb {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .safe-pt {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .no-select {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .glass-panel {
+    background: color-mix(in oklab, var(--color-surface) 92%, transparent);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .text-gradient-soft {
+    background: linear-gradient(
+      120deg,
+      var(--color-blush),
+      var(--color-accent),
+      var(--color-lilac)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
